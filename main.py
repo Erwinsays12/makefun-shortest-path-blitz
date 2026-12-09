@@ -65,8 +65,18 @@ def main():
             token += 1
             dist[s] = 0
             seen[s] = token
-            heap = [(0, s)]
             remaining = len(tmap)
+            # A query whose target is its own source is distance 0: answer
+            # it without running Dijkstra at all (and skip the heap entirely
+            # when a source asks only about itself).
+            self_lst = tmap.pop(s, None)
+            if self_lst is not None:
+                for qi in self_lst:
+                    ans[qi] = 0
+                remaining -= 1
+            if remaining == 0:
+                continue
+            heap = [(0, s)]
             while heap:
                 d, u = pop(heap)
                 if d != dist[u]:
